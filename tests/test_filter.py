@@ -88,6 +88,20 @@ def test_box_title_that_looks_like_a_block_stays_text(title: str, latex: str) ->
     assert f"\\begin{{nbtheorem}}{{{latex}}}" in out
 
 
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Variância (distância dos dados à média)",
+        "Passo seguinte: voltar à",
+    ],
+)
+def test_box_title_keeps_accented_letters_whole(title: str) -> None:
+    # "à" is C3 A0 in UTF-8, and Lua's %s matches the byte A0 under a UTF-8
+    # locale, so whitespace clean-up must not use it on titles.
+    out = to_latex(f'::: {{.definition title="{title}"}}\nBody.\n:::\n')
+    assert title in out
+
+
 def test_legend_and_proof() -> None:
     out = to_latex("::: legend\nx\n:::\n\n::: proof\ny\n:::\n")
     assert "\\begin{notelegend}" in out

@@ -25,7 +25,7 @@ local function meta_latex(value)
   else
     inlines = pandoc.utils.blocks_to_inlines(pandoc.read(tostring(value), READER).blocks)
   end
-  return (pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), "latex"):gsub("%s+$", ""))
+  return (pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), "latex"):gsub("[ \t\r\n]+$", ""))
 end
 
 local function read_note(src)

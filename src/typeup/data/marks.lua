@@ -190,7 +190,9 @@ local TITLE_LEAD = "TypeupTitleLead"
 
 local function latex_title(text)
   if not text then return "" end
-  text = text:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+  -- Not %s: Lua patterns see bytes, and under a UTF-8 locale %s also
+  -- matches 0xA0, the second byte of "à", which would cut it in half.
+  text = text:gsub("[ \t\r\n]+", " "):gsub("^ ", ""):gsub(" $", "")
   if text == "" then return "" end
   local blocks = pandoc.read(TITLE_LEAD .. " " .. text, "markdown").blocks
   local lead = #blocks == 1 and blocks[1].t == "Para" and blocks[1].content
@@ -200,7 +202,7 @@ local function latex_title(text)
   end
   local inlines = pandoc.Inlines({})
   for k = 3, #lead do inlines:insert(lead[k]) end
-  return (pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), "latex"):gsub("%s+$", ""))
+  return (pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), "latex"):gsub("[ \t\r\n]+$", ""))
 end
 
 -- Header metadata: course, label and date (YYYY-MM-DD is written out as
@@ -243,7 +245,7 @@ local function meta_latex(value, is_date)
   if text == "" then return "" end
   local doc = pandoc.read(text, "markdown")
   if #doc.blocks == 0 or not doc.blocks[1].content then return "" end
-  return (pandoc.write(pandoc.Pandoc({ pandoc.Plain(doc.blocks[1].content) }), "latex"):gsub("%s+$", ""))
+  return (pandoc.write(pandoc.Pandoc({ pandoc.Plain(doc.blocks[1].content) }), "latex"):gsub("[ \t\r\n]+$", ""))
 end
 
 function Div(div)
@@ -527,7 +529,7 @@ function Link(link)
     return link
   end
   -- written as raw \href: pandoc would turn spaces into %20 again
-  local text = pandoc.write(pandoc.Pandoc({ pandoc.Plain(link.content) }), "latex"):gsub("%s+$", "")
+  local text = pandoc.write(pandoc.Pandoc({ pandoc.Plain(link.content) }), "latex"):gsub("[ \t\r\n]+$", "")
   local target = path:gsub("[#%%{}\\]", "\\%0")
   return pandoc.RawInline("latex", "\\href{" .. target .. "}{" .. text .. "}")
 end
