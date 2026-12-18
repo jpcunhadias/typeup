@@ -52,11 +52,43 @@
 \titleformat{\subsubsection}{\raggedright\sffamily\bfseries\fontsize{12}{15}\selectfont
   \color{addedframe}}{}{0pt}{}
 \newcommand{\notestep}[1]{\makebox[26pt][l]{\color{addedframe}\small #1}}
-\newenvironment{notepair}{\noindent\hbox to \linewidth\bgroup
+
+\makeatletter
+% Measure the typeset note and citations independently. A five-line margin
+% is enough for a question and a short reference. Longer material returns
+% to the text column. The row reserves the height of its taller column.
+\newcommand{\notemaxheight}{65pt}
+\newsavebox{\notesidebox}
+\newsavebox{\notelinkbox}
+\newcommand{\notecitebreak}{\enspace\textperiodcentered\enspace}
+\newcommand{\notelabelbreak}{\par\smallskip\color{metacol}}
+\newcommand{\notemeasure}[3]{%
+  \sbox{#1}{\begin{minipage}[t]{\marginparwidth}\raggedright
+    \renewcommand{\notecitebreak}{\par}%
+    \leavevmode\noteui\color{#2}#3\end{minipage}}}
+\newenvironment{notepair}{\par}{%
+  \end{minipage}\hspace{\marginparsep}%
+  \vtop{\ifvoid\notesidebox\else\hbox{\usebox{\notesidebox}}\fi
+    \ifvoid\notelinkbox\else
+      \ifvoid\notesidebox\else\smallskip\fi
+      \hbox{\usebox{\notelinkbox}}\fi}%
+  \hss\egroup}
+\newcommand{\noteside}[3]{%
+  \ifblank{#2}{}{%
+    \notemeasure{\notesidebox}{#1}{#2}%
+    \ifdim\dimexpr\ht\notesidebox+\dp\notesidebox\relax>\notemaxheight
+      {\renewcommand{\notelabelbreak}{\enspace}#2\par}\nobreak
+      \setbox\notesidebox=\box\voidb@x
+    \fi}%
+  \ifblank{#3}{}{%
+    \notemeasure{\notelinkbox}{addedframe}{#3}%
+    \ifdim\dimexpr\ht\notesidebox+\dp\notesidebox+\ht\notelinkbox+\dp\notelinkbox+3pt\relax>\notemaxheight
+      {\noteui #3\par}\nobreak
+      \setbox\notelinkbox=\box\voidb@x
+    \fi}%
+  \noindent\hbox to \linewidth\bgroup
   \begin{minipage}[t]{\linewidth}\RaggedRight\ignorespaces}
-  {\end{minipage}\hss\egroup}
-\newcommand{\noteside}[1]{\end{minipage}\hspace{\marginparsep}%
-  \begin{minipage}[t]{\marginparwidth}\raggedright\leavevmode\noteui\color{#1}\ignorespaces}
+\makeatother
 
 % Keep the wording of existing annotations, including explicit legends.
 % A run-in label travels with the first line of text, even inside a proof.

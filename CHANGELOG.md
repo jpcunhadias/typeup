@@ -14,6 +14,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Layout D keeps short questions beside their answers and groups nearby
+  citations. Crowded references and tall notes move into the text.
 - Roomier default spacing for easier reading: line spacing 1.25 (was 1.15),
   3 cm margins (was 2.3 cm), and a larger gap between paragraphs.
 

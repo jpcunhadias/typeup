@@ -97,25 +97,32 @@ in the same paragraph.
 Does a zero slope guarantee a minimum?
 :::
 
-A zero slope only identifies a candidate. For $g(t)=t^3$, the slope
-vanishes at zero and the function keeps increasing through it.
-
 ::: aside
-**Source**
 [Lecture 3, p. 5](slides.pdf#page=5)
 :::
 
-The sign of the second derivative gives a sufficient test at a
-stationary point.
+A zero slope only identifies a candidate. For $g(t)=t^3$, the slope
+vanishes at zero and the function keeps increasing through it.
 ```
 
-The two paragraphs share a row, so a second note starts below both.
-Use a single short paragraph in each column. The margin accepts up to
-160 characters next to a paragraph of up to 600 characters. Longer
-pairs, labelled divs with IDs, and notes before lists, tables or display
-equations stay in the main text. Keep long formulas and unbreakable
-strings out of the margin. Classic renders both paragraphs in order.
-Existing blockquote marks stay in the text in either layout.
+Group annotations for one paragraph directly above it. Layout D gives
+the last eligible question priority over a general aside. Earlier questions
+and other comments stay in the text. An `aside` containing just a link
+counts as a citation. These citations appear in order below the question
+or on their own if the margin is empty.
+
+The renderer measures the margin content before placing it. It allows
+about five lines (65 pt) beside one paragraph. If the references do not fit,
+they move together to a compact line above the paragraph. A question
+that is too tall stays in the text. Each pair takes the height of its
+taller column and moves together at a page break.
+
+Use a single short paragraph in each column. Each candidate margin note
+can contain up to 160 characters beside a paragraph of up to 600. Words
+and formulas over 16 characters, footnotes, explicit IDs and complex
+blocks stay in the text. Use short link labels even for long filenames.
+Classic renders the paragraphs in source order. Existing blockquote
+marks stay in the text in either layout.
 
 ## The legend
 
