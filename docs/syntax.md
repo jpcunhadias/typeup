@@ -79,6 +79,44 @@ Every feasible dual value bounds the primal optimum. [Proof](#dual-proof)
 You can reuse both IDs in a different note. `typeup combine` keeps each
 pair of links within its own note.
 
+## Steps and margin notes
+
+In [Layout D](config.md#layout-d), add `{.step}` to a heading to number
+a procedure. The sequence restarts at each level-one heading and at the
+start of each note. Other headings retain their own wording and numbering.
+
+Put a short `aside` or `question` immediately before the paragraph it
+belongs to. A bold first line makes an optional label. Keep the next line
+in the same paragraph.
+
+```markdown
+## Find the candidates {.step}
+
+::: question
+**My question**
+Does a zero slope guarantee a minimum?
+:::
+
+A zero slope only identifies a candidate. For $g(t)=t^3$, the slope
+vanishes at zero and the function keeps increasing through it.
+
+::: aside
+**Source**
+[Lecture 3, p. 5](slides.pdf#page=5)
+:::
+
+The sign of the second derivative gives a sufficient test at a
+stationary point.
+```
+
+The two paragraphs share a row, so a second note starts below both.
+Use a single short paragraph in each column. The margin accepts up to
+160 characters next to a paragraph of up to 600 characters. Longer
+pairs, labelled divs with IDs, and notes before lists, tables or display
+equations stay in the main text. Keep long formulas and unbreakable
+strings out of the margin. Classic renders both paragraphs in order.
+Existing blockquote marks stay in the text in either layout.
+
 ## The legend
 
 A `::: legend` div draws a "How to read this note" frame. Put one short,

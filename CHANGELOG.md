@@ -8,6 +8,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `render` and `combine` accept `--layout d` for serif notes with a wide
+  outer margin, optional numbered steps and inline annotation labels.
 - Local PDF links accept `#page=N` to open a specific page in the source.
 
 ### Changed

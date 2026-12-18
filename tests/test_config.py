@@ -80,3 +80,13 @@ def test_invalid_toml_names_the_file(tmp_path: Path) -> None:
     f.write_text("fontsize = \n")
     with pytest.raises(ValueError, match="config.toml: not valid TOML"):
         load(f)
+
+
+def test_layout_config(tmp_path: Path) -> None:
+    path = tmp_path / "config.toml"
+    assert load(path).layout == "classic"
+    path.write_text('layout = "d"\n')
+    assert load(path).layout == "d"
+    path.write_text('layout = "unknown"\n')
+    with pytest.raises(ValueError, match="layout must be"):
+        load(path)

@@ -346,6 +346,23 @@ end
 -- extra lines kept free before a table: its rules, head and a first row
 -- that may wrap onto two or three lines
 local TABLE_ROOM = 5
+local layout_d = tostring(PANDOC_WRITER_OPTIONS.variables["typeup-layout"]) == "d"
+
+-- Layout D prints the opening label in the first paragraph. Reserving
+-- space *after* that label would end the paragraph and strand the label.
+local function reserve_space(out, command)
+  local pos = #out + 1
+  if layout_d then
+    local i = #out
+    if out[i] and out[i].t == "Div" and out[i].identifier ~= "" then i = i - 1 end
+    local prev = out[i]
+    if prev and prev.t == "RawBlock" and
+        (prev.text:match("^\\begin{mark") or prev.text:match("^\\begin{nb")) then
+      pos = i
+    end
+  end
+  out:insert(pos, pandoc.RawBlock("latex", command))
+end
 
 local function keep_with_next(blocks, top)
   local out, fresh, in_run = pandoc.List(), top, false
@@ -366,11 +383,16 @@ local function keep_with_next(blocks, top)
         -- started, and longtable then prints its head again at the top of
         -- the next page, above the heading. The extra lines are for the
         -- table's rules, head and first row.
-        local before_table = blocks[i + n] and blocks[i + n].t == "Table"
+        -- A display directly between the paragraph and a table can cause
+        -- the same repeated head when the narrower Layout D column wraps.
+        local following = blocks[i + n]
+        if layout_d and following and display_math_only(following) then
+          following = blocks[i + n + 1]
+        end
+        local before_table = following and following.t == "Table"
         local lines = 3 + 3 * n + (before_table and TABLE_ROOM or 0)
-        out:insert(pandoc.RawBlock("latex",
-          (before_table and "\\Needspace{" or "\\needspace{")
-          .. lines .. "\\baselineskip}"))
+        reserve_space(out, (before_table and "\\Needspace{" or "\\needspace{")
+          .. lines .. "\\baselineskip}")
       end
       out:insert(block)
       if block.t ~= "Header" then

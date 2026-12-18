@@ -11,7 +11,7 @@ import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
-from . import COMBINE_FILTER, FILTER, HEADER
+from . import COMBINE_FILTER, DATA_DIR, FILTER, HEADER
 from .config import Config
 from .meta import NoteMeta, from_path, iso_date, note_date
 
@@ -41,11 +41,6 @@ def common_args(cfg: Config) -> list[str]:
         "--from=markdown+bracketed_spans",
         "--pdf-engine=xelatex",
         f"--include-in-header={HEADER}",
-        f"--lua-filter={FILTER}",
-        f"--variable=mainfont:{cfg.mainfont}",
-        f"--variable=fontsize:{cfg.fontsize}",
-        f"--variable=geometry:margin={cfg.margin}",
-        f"--variable=linestretch:{cfg.linestretch}",
         "--variable=colorlinks:true",
         "--variable=linkcolor:addedframe",
         "--variable=urlcolor:addedframe",
@@ -53,7 +48,26 @@ def common_args(cfg: Config) -> list[str]:
         # xcolor's table option, for the striped table rows (notes-header.tex)
         "--variable=classoption:table",
     ]
-    args += [f"--variable=mainfontoptions:{opt}" for opt in cfg.mainfontoptions]
+    if cfg.layout == "d":
+        # The layout pairs its own typefaces and reserves a margin on A4.
+        # Run before marks.lua, while the original Markdown blocks are intact.
+        args += [
+            f"--include-in-header={DATA_DIR / 'layout-d.tex'}",
+            f"--lua-filter={DATA_DIR / 'layout-d.lua'}",
+            "--variable=typeup-layout:d",
+            "--variable=fontsize:12pt",
+            "--variable=geometry:a4paper,left=21mm,right=64mm,top=26mm,bottom=26mm,"
+            "headheight=16pt,headsep=14pt,footskip=29pt,marginparsep=8mm,marginparwidth=35mm",
+        ]
+    else:
+        args += [
+            f"--variable=mainfont:{cfg.mainfont}",
+            f"--variable=fontsize:{cfg.fontsize}",
+            f"--variable=geometry:margin={cfg.margin}",
+            f"--variable=linestretch:{cfg.linestretch}",
+        ]
+        args += [f"--variable=mainfontoptions:{opt}" for opt in cfg.mainfontoptions]
+    args.append(f"--lua-filter={FILTER}")
     return args
 
 

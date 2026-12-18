@@ -158,7 +158,8 @@ def test_combine_namespaces_anchors_per_note(tmp_path: Path) -> None:
 
 @pytest.mark.tex
 @needs_xelatex
-def test_box_links_round_trip_in_each_note(tmp_path: Path) -> None:
+@pytest.mark.parametrize("layout", ["classic", "d"])
+def test_box_links_round_trip_in_each_note(tmp_path: Path, layout: str) -> None:
     """Check actual destinations, including two notes with identical IDs."""
     if shutil.which("pdftohtml") is None:
         pytest.skip("pdftohtml not installed")
@@ -180,7 +181,7 @@ Argument. [Back](#result)
 """
     for day in ("01", "02"):
         (tmp_path / f"2026-01-{day} note.md").write_text(body)
-    cfg = Config(file_links=False)
+    cfg = Config(file_links=False, layout=layout)
     single = render_note(dated_notes(tmp_path)[0], cfg, out=tmp_path / "single.pdf")
     combined, _ = combine_notes(tmp_path, tmp_path / "all.pdf", cfg)
     for pdf, pages in [(single, [3, 2]), (combined, [4, 3, 7, 6])]:
