@@ -102,6 +102,12 @@ def test_box_title_keeps_accented_letters_whole(title: str) -> None:
     assert title in out
 
 
+def test_box_id_uses_pandoc_label_escaping() -> None:
+    out = to_latex("::: {#résultat .theorem}\nBody.\n:::\n\n[Back](#résultat)\n")
+    label = out.split(r"\hyperref[")[1].split("]")[0]
+    assert out.index("nbtheorem") < out.index(r"\label{" + label + "}") < out.index("Body.")
+
+
 def test_legend_and_proof() -> None:
     out = to_latex("::: legend\nx\n:::\n\n::: proof\ny\n:::\n")
     assert "\\begin{notelegend}" in out

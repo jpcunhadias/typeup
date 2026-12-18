@@ -59,6 +59,26 @@ Classes: `definition`, `theorem`, `proposition`, `lemma`, `corollary`,
 - Marks work inside content boxes.
 - A div with any other class is left alone.
 
+### Linking a statement to its proof
+
+Give each box a unique ID within the note. For example, put the statement
+in the lecture and the proof in an appendix.
+
+```markdown
+::: {#duality .theorem title="Weak duality"}
+Every feasible dual value bounds the primal optimum. [Proof](#dual-proof)
+:::
+
+## Appendix
+
+::: {#dual-proof .proof}
+… [Back to the theorem](#duality)
+:::
+```
+
+You can reuse both IDs in a different note. `typeup combine` keeps each
+pair of links within its own note.
+
 ## The legend
 
 A `::: legend` div draws a "How to read this note" frame. Put one short,

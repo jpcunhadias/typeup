@@ -264,6 +264,11 @@ function Div(div)
         open = open .. "{" .. latex_title(div.attributes["title"]) .. "}"
       end
       local out = pandoc.List({ pandoc.RawBlock("latex", open) })
+      -- Keep the anchor inside the box so it moves with the box at page
+      -- breaks. Let pandoc escape the ID exactly as it does for links.
+      if div.identifier ~= "" then
+        out:insert(pandoc.Div({}, pandoc.Attr(div.identifier)))
+      end
       out:extend(box_tables(div.content))
       out:insert(pandoc.RawBlock("latex", "\\end{" .. env .. "}"))
       return out
