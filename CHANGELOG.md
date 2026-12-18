@@ -6,6 +6,10 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Local PDF links accept `#page=N` to open a specific page in the source.
+
 ### Changed
 
 - Roomier default spacing for easier reading: line spacing 1.25 (was 1.15),

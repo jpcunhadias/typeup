@@ -121,7 +121,21 @@ introduces comes after the box. Keep both inside the box, or both outside.
 A link to a local file, written relative to the note
 (`[the slides](../slides/week1.pdf)`), becomes an absolute file link. That
 way it still opens from a PDF stored elsewhere (`pdf/`, a combined PDF).
-The PDF then contains that absolute path, including your user name.
+
+To open a specific page, append `#page=N` to a local PDF link. Count from
+1 at the first page of the file, including the cover. The visible citation
+can use the printed page number. For example, if printed page 10 is the
+twelfth page of the PDF, write
+
+```markdown
+[Week 1, p. 10](<../slides/Week one.pdf#page=12>)
+```
+
+The angle brackets allow spaces in the filename. The PDF viewer must
+support links to pages in other PDFs. Typeup checks the number format
+but does not open the source file to check its length.
+
+Absolute links include the local path, which can contain your user name.
 Use `--no-file-links` (or `file_links = false` in the
 [config](config.md)) for PDFs you share: the links then stay as written.
 Web links and `#anchors` are never changed.

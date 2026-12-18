@@ -195,3 +195,31 @@ def test_impossible_date_stops_the_render(date: str) -> None:
 
 def test_leap_day_and_weekday() -> None:
     assert "{Thu 29 Feb 2024}" in to_latex("# T\n", "--metadata=date:2024-02-29")
+
+
+def test_pdf_page_links(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TYPEUP_NOTES_DIR", "/Course/notes")
+    out = to_latex(
+        "[Notes](<../Week one.pdf#page=12>)\n\n"
+        "[start](../Week%20one.pdf)\n\n"
+        "[web](https://example.org/book.pdf#page=4)\n\n"
+        "[literal](../file.pdf%23page=2)\n"
+    )
+    assert r"\href[page=12]{/Course/Week one.pdf}{Notes}" in out
+    assert r"\href{/Course/Week one.pdf}{start}" in out
+    assert r"https://example.org/book.pdf\#page=4" in out
+    assert r"file:///Course/file.pdf\%23page\%3D2" in out
+
+
+def test_private_pdf_page_links(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("TYPEUP_NOTES_DIR", raising=False)
+    out = to_latex("[p. 10](../week.pdf#page=12)\n")
+    assert r"\href{../week.pdf\#page=12}" in out
+
+
+@pytest.mark.parametrize("page", ["0", "-1", "xyz", "2147483648"])
+def test_invalid_pdf_page(monkeypatch: pytest.MonkeyPatch, page: str) -> None:
+    monkeypatch.setenv("TYPEUP_NOTES_DIR", "/Course/notes")
+    with pytest.raises(subprocess.CalledProcessError) as err:
+        to_latex(f"[source](../book.pdf#page={page})\n")
+    assert "typeup: invalid PDF page" in err.value.stderr

@@ -78,6 +78,37 @@ def test_render_and_combine(tmp_path: Path) -> None:
 
 @pytest.mark.tex
 @needs_xelatex
+def test_pdf_page_destinations(tmp_path: Path) -> None:
+    if shutil.which("texlua") is None:
+        pytest.skip("texlua not installed")
+    note = tmp_path / "note.md"
+    note.write_text(
+        "[Upper](<Week one.PDF#page=3>)\n\n[Lower](week.pdf#page=12)\n\n[Start](week.pdf)\n"
+    )
+    pdf = render_note(note, Config(file_links=True))
+    # Read the PDF actions with TeX Live's PDF library. A URI can look
+    # right in the LaTeX while silently losing its destination page.
+    script = tmp_path / "destinations.lua"
+    script.write_text(
+        """local doc = pdfe.open(arg[1])
+local links = pdfe.getpage(doc, 1).Annots
+for i = 1, #links do
+  local action = links[i].A
+  if action.S == "GoToR" then print(action.F, action.D[1]) end
+end
+"""
+    )
+    targets = subprocess.check_output(["texlua", script, pdf], text=True).splitlines()
+    # Remote destinations are zero-based. Each link has its own page.
+    assert targets == [
+        f"{tmp_path.resolve()}/Week one.PDF\t2",
+        f"{tmp_path.resolve()}/week.pdf\t11",
+        f"{tmp_path.resolve()}/week.pdf\t0",
+    ]
+
+
+@pytest.mark.tex
+@needs_xelatex
 def test_no_local_paths_in_pdf(tmp_path: Path) -> None:
     """With --no-file-links a note's PDF must not hold the local folder."""
     notes = _copy_examples(tmp_path)

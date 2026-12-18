@@ -519,6 +519,19 @@ function Link(link)
   if not notes_dir or t == "" or t:match("^#") or t:match("^%a[%w+.-]*:") then
     return nil
   end
+  -- Split before decoding: %23 is part of the filename, never a fragment.
+  -- hyperref accepts a one-based page number and writes a PDF destination.
+  local pdf, page = t:match("^([^#]+%.[pP][dD][fF])#page=(.*)$")
+  local option = ""
+  if pdf then
+    -- TeX counters hold signed 32-bit integers.
+    local n = page:match("^%d+$") and tonumber(page)
+    if not n or n < 1 or n > 2147483647 then
+      error("typeup: invalid PDF page in " .. t .. " (use #page=1 or higher)", 0)
+    end
+    t = pdf
+    option = "[page=" .. n .. "]"
+  end
   t = t:gsub("%%(%x%x)", function(h) return string.char(tonumber(h, 16)) end)
   local path = t:match("^/") and t or pandoc.path.join({ notes_dir, t })
   local parts = {}
@@ -529,12 +542,19 @@ function Link(link)
   path = "/" .. table.concat(parts, "/")
   -- a PDF: a plain path, which hyperref makes a GoToR link (Preview opens
   -- it; a %20 there would not be decoded); anything else: a file:// URL
-  if not path:lower():match("%.pdf$") then
+  local ext = path:match("%.([pP][dD][fF])$")
+  if not ext then
     link.target = file_url(path)
     return link
   end
   -- written as raw \href: pandoc would turn spaces into %20 again
   local text = pandoc.write(pandoc.Pandoc({ pandoc.Plain(link.content) }), "latex"):gsub("[ \t\r\n]+$", "")
   local target = path:gsub("[#%%{}\\]", "\\%0")
-  return pandoc.RawInline("latex", "\\href{" .. target .. "}{" .. text .. "}")
+  local href = "\\href" .. option .. "{" .. target .. "}{" .. text .. "}"
+  -- hyperref's PDF extension check is case-sensitive. Limit the override
+  -- to this link so that the next one still recognises lowercase .pdf.
+  if ext ~= "pdf" then
+    href = "{\\hypersetup{extension=" .. ext .. "}" .. href .. "}"
+  end
+  return pandoc.RawInline("latex", href)
 end
