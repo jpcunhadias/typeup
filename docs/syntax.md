@@ -164,8 +164,10 @@ introduces comes after the box. Keep both inside the box, or both outside.
 ## Links to files
 
 A link to a local file, written relative to the note
-(`[the slides](../slides/week1.pdf)`), becomes an absolute file link. That
-way it still opens from a PDF stored elsewhere (`pdf/`, a combined PDF).
+(`[the slides](../slides/week1.pdf)`), is rewritten so that it opens from
+the PDF typeup writes (`pdf/`, a combined PDF). A link to a PDF becomes a
+path relative to the folder of that output. A link to any other file
+becomes an absolute `file://` link.
 
 To open a specific page, append `#page=N` to a local PDF link. Count from
 1 at the first page of the file, including the cover. The visible citation
@@ -179,6 +181,11 @@ twelfth page of the PDF, write
 The angle brackets allow spaces in the filename. The PDF viewer must
 support links to pages in other PDFs. Typeup checks the number format
 but does not open the source file to check its length.
+
+A link to a PDF opens while the output stays in the folder it was rendered
+into. Render again after moving it. On macOS, Skim follows these links.
+Preview may refuse to open a second file. Both read accented letters in
+the name of a linked PDF wrongly, so keep those names in plain ASCII.
 
 Absolute links include the local path, which can contain your user name.
 Use `--no-file-links` (or `file_links = false` in the

@@ -85,7 +85,9 @@ def test_pdf_page_destinations(tmp_path: Path) -> None:
     note.write_text(
         "[Upper](<Week one.PDF#page=3>)\n\n[Lower](week.pdf#page=12)\n\n[Start](week.pdf)\n"
     )
+    (tmp_path / "pdf").mkdir()
     pdf = render_note(note, Config(file_links=True))
+    assert pdf.parent == tmp_path / "pdf"
     # Read the PDF actions with TeX Live's PDF library. A URI can look
     # right in the LaTeX while silently losing its destination page.
     script = tmp_path / "destinations.lua"
@@ -100,11 +102,9 @@ end
     )
     targets = subprocess.check_output(["texlua", script, pdf], text=True).splitlines()
     # Remote destinations are zero-based. Each link has its own page.
-    assert targets == [
-        f"{tmp_path.resolve()}/Week one.PDF\t2",
-        f"{tmp_path.resolve()}/week.pdf\t11",
-        f"{tmp_path.resolve()}/week.pdf\t0",
-    ]
+    # The file is named from the folder of the PDF: Apple's viewers do
+    # not resolve an absolute path.
+    assert targets == ["../Week one.PDF\t2", "../week.pdf\t11", "../week.pdf\t0"]
 
 
 @pytest.mark.tex

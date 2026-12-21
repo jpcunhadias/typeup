@@ -522,13 +522,36 @@ end
 
 -- Links to the course's own files ([the slides](../moodle/slides-05.pdf),
 -- written relative to the note): typeup sets TYPEUP_NOTES_DIR to the
--- note's folder, and the link becomes an absolute file link, so it opens
--- from the PDF wherever the PDF is (notes/pdf/, a combined PDF). The PDF
--- then holds that absolute path: typeup --no-file-links leaves the
--- variable unset and links as written. Web links and #anchors are left
--- alone.
+-- note's folder and TYPEUP_OUTPUT_DIR to the folder of the PDF it
+-- writes, and the link is rewritten so that it opens from that PDF
+-- (notes/pdf/, a combined PDF). A link to a PDF becomes a path relative
+-- to the output folder; a link to any other file becomes an absolute
+-- file:// URL, so the PDF then holds that path. typeup --no-file-links
+-- leaves both variables unset and links as written. Web links and
+-- #anchors are left alone.
 local notes_dir = os.getenv("TYPEUP_NOTES_DIR")
 if notes_dir == "" then notes_dir = nil end
+local output_dir = os.getenv("TYPEUP_OUTPUT_DIR")
+if output_dir == "" then output_dir = nil end
+
+local function split_path(path)
+  local parts = {}
+  for part in path:gmatch("[^/]+") do table.insert(parts, part) end
+  return parts
+end
+
+-- Both paths are absolute and hold no "." or "..".
+local function relative_to(path, base)
+  local target, from = split_path(path), split_path(base)
+  local shared = 0
+  while shared < #target - 1 and shared < #from and target[shared + 1] == from[shared + 1] do
+    shared = shared + 1
+  end
+  local parts = {}
+  for _ = shared + 1, #from do table.insert(parts, "..") end
+  for i = shared + 1, #target do table.insert(parts, target[i]) end
+  return table.concat(parts, "/")
+end
 
 local function file_url(path)
   return "file://" .. path:gsub("[^%w/%-%._~]", function(c)
@@ -562,13 +585,17 @@ function Link(link)
     elseif part ~= "." then table.insert(parts, part) end
   end
   path = "/" .. table.concat(parts, "/")
-  -- a PDF: a plain path, which hyperref makes a GoToR link (Preview opens
-  -- it; a %20 there would not be decoded); anything else: a file:// URL
+  -- a PDF: a plain path, which hyperref makes a GoToR link (a %20 there
+  -- would not be decoded); anything else: a file:// URL
   local ext = path:match("%.([pP][dD][fF])$")
   if not ext then
     link.target = file_url(path)
     return link
   end
+  -- Apple's PDFKit (Preview, Skim) joins an absolute GoToR path onto the
+  -- folder of the open PDF and then finds neither the file nor the page.
+  -- It resolves a path relative to that folder, as other viewers do.
+  if output_dir then path = relative_to(path, output_dir) end
   -- written as raw \href: pandoc would turn spaces into %20 again
   local text = pandoc.write(pandoc.Pandoc({ pandoc.Plain(link.content) }), "latex"):gsub("[ \t\r\n]+$", "")
   local target = path:gsub("[#%%{}\\]", "\\%0")

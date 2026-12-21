@@ -90,12 +90,16 @@ def defaults_file(folder: Path, cfg: Config, meta: NoteMeta) -> Path:
     return path
 
 
-def run_pandoc(args: Sequence[str], notes_dir: Path | None, cfg: Config) -> None:
+def run_pandoc(args: Sequence[str], notes_dir: Path | None, cfg: Config, out: Path) -> None:
     """Run pandoc; on success print only its own warnings (missing glyphs too)."""
     env = dict(os.environ)
     env.pop("TYPEUP_NOTES_DIR", None)
+    env.pop("TYPEUP_OUTPUT_DIR", None)
     if cfg.file_links and notes_dir is not None:
         env["TYPEUP_NOTES_DIR"] = str(notes_dir.resolve())
+        # resolved: a viewer opens the PDF from its real folder, not from
+        # a symlink to it
+        env["TYPEUP_OUTPUT_DIR"] = str(out.parent.resolve())
     proc = subprocess.run(["pandoc", *args], capture_output=True, text=True, env=env)
     if proc.returncode != 0:
         # a filter's own error (a bad date, say) without the Lua traceback
@@ -135,7 +139,7 @@ def render_note(
             f"--resource-path={note.parent}",
             f"--output={out}",
         ]
-        run_pandoc(args, note.parent, cfg)
+        run_pandoc(args, note.parent, cfg, out)
     return out
 
 
@@ -221,5 +225,5 @@ def combine_notes(
             f"--metadata=date:{span}",
             f"--output={out}",
         ]
-        run_pandoc(args, folder, cfg)
+        run_pandoc(args, folder, cfg, out)
     return out, notes

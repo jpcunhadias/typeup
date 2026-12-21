@@ -21,6 +21,9 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Links to local PDFs open from viewers built on Apple's PDFKit, such as
+  Skim. The path is now relative to the output folder. PDFKit does not
+  resolve an absolute one and loses the page with it.
 - Links to labelled content boxes, including theorem and proof blocks,
   now work in individual and combined PDFs.
 - A table that starts near the bottom of a page no longer leaves a copy

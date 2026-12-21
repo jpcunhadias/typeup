@@ -199,6 +199,7 @@ def test_leap_day_and_weekday() -> None:
 
 def test_pdf_page_links(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("TYPEUP_NOTES_DIR", "/Course/notes")
+    monkeypatch.delenv("TYPEUP_OUTPUT_DIR", raising=False)
     out = to_latex(
         "[Notes](<../Week one.pdf#page=12>)\n\n"
         "[start](../Week%20one.pdf)\n\n"
@@ -209,6 +210,26 @@ def test_pdf_page_links(monkeypatch: pytest.MonkeyPatch) -> None:
     assert r"\href{/Course/Week one.pdf}{start}" in out
     assert r"https://example.org/book.pdf\#page=4" in out
     assert r"file:///Course/file.pdf\%23page\%3D2" in out
+
+
+@pytest.mark.parametrize(
+    ("output_dir", "path"),
+    [
+        ("/Course/notes/pdf", "../../Week one.pdf"),
+        ("/Course", "Week one.pdf"),
+        ("/Other/place", "../../Course/Week one.pdf"),
+        ("/Course/Week one.pdf", "../Week one.pdf"),
+    ],
+)
+def test_pdf_links_are_relative_to_the_output_folder(
+    monkeypatch: pytest.MonkeyPatch, output_dir: str, path: str
+) -> None:
+    monkeypatch.setenv("TYPEUP_NOTES_DIR", "/Course/notes")
+    monkeypatch.setenv("TYPEUP_OUTPUT_DIR", output_dir)
+    out = to_latex("[Notes](<../Week one.pdf#page=12>)\n\n[photo](../board.jpg)\n")
+    assert rf"\href[page=12]{{{path}}}{{Notes}}" in out
+    # a viewer hands any other file to the system by its full URL
+    assert "file:///Course/board.jpg" in out
 
 
 def test_private_pdf_page_links(monkeypatch: pytest.MonkeyPatch) -> None:
