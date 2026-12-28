@@ -1,0 +1,6 @@
+% Right-hand page count and rule. Load after fancyhdr and lastpage.
+% The layout supplies the rule colour and the type style of the folio.
+\newcommand{\typeupfolio}[2]{%
+  \renewcommand{\footrulewidth}{.6pt}%
+  \renewcommand{\footrule}{{\color{#1}\hrule height\footrulewidth\vskip 6pt}}%
+  \fancyfoot[R]{#2\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}}

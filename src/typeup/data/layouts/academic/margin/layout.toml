@@ -2,7 +2,7 @@ schema = 1
 document = "note"
 name = "Margin notes"
 description = "Serif notes with questions and citations in the margin"
-headers = ["@academic/notes-header.tex", "header.tex"]
+headers = ["@academic/notes-header.tex", "@common/folio.tex", "header.tex"]
 filters = ["layout.lua", "@academic/marks.lua"]
 
 [variables]
