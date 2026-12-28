@@ -124,6 +124,9 @@ pandoc note.md --from=markdown+bracketed_spans --pdf-engine=xelatex \
 
 ## Contributing
 
+See the [layout roadmap](docs/roadmap.md) for the current designs and
+the proposed module interface.
+
 Bug reports, examples of notes that render badly, and pull requests are
 welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [code of conduct](CODE_OF_CONDUCT.md); report security problems as the

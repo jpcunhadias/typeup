@@ -1,5 +1,7 @@
 # Analytical reports
 
+[Preview the first page](images/report.png)
+
 Run `typeup render examples/report/report.md --document report -o sample.pdf`
 from a checkout to try the [fictional example](../examples/report/report.md).
 The [chart script](../examples/report/chart.py) is optional. Its vector PDF
