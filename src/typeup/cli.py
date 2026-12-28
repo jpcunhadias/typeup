@@ -8,14 +8,16 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from . import FILTER, HEADER, MPLSTYLE, TEMPLATES_DIR, __version__
+from . import DATA_DIR, FILTER, HEADER, MPLSTYLE, TEMPLATES_DIR, __version__
 from .config import LAYOUTS, load
 from .meta import NoteMeta, iso_date
-from .render import RenderError, combine_notes, render_note
+from .render import RenderError, combine_notes, render_note, render_report
 from .tex import CompileError, compile_tex
 
 TEMPLATES = sorted(p.stem for p in TEMPLATES_DIR.glob("*.tex"))
 PATHS = {"filter": FILTER, "header": HEADER, "mplstyle": MPLSTYLE, "templates": TEMPLATES_DIR}
+PATHS["report-filter"] = DATA_DIR / "report.lua"
+PATHS["report-header"] = DATA_DIR / "report-header.tex"
 
 
 def _date_arg(text: str) -> str:
@@ -43,14 +45,15 @@ def _render_flags(p: argparse.ArgumentParser) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="typeup", description="Render typed-up study notes from Markdown to PDF."
+        prog="typeup", description="Render study notes and reports from Markdown to PDF."
     )
     parser.add_argument("--version", action="version", version=f"typeup {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p = sub.add_parser("render", help="one PDF per note")
-    p.add_argument("notes", nargs="+", type=Path, metavar="NOTE.md")
-    p.add_argument("-o", "--out", type=Path, help="output PDF (one note only)")
+    p = sub.add_parser("render", help="one PDF per document")
+    p.add_argument("notes", nargs="+", type=Path, metavar="FILE.md")
+    p.add_argument("--document", choices=("note", "report"), default="note")
+    p.add_argument("-o", "--out", type=Path, help="output PDF (one document only)")
     _meta_flags(p)
     _render_flags(p)
 
@@ -83,6 +86,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command in ("render", "combine"):
+            if args.command == "render":
+                if args.out and len(args.notes) > 1:
+                    print("typeup: --out works with one note only", file=sys.stderr)
+                    return 2
+                if args.document == "report":
+                    if args.layout or args.course or args.label or args.date:
+                        print("typeup: reports use YAML metadata, not note flags", file=sys.stderr)
+                        return 2
+                    for source in args.notes:
+                        print(f"ok: {render_report(source, args.out)}")
+                    return 0
             cfg = load()
             if args.layout:
                 cfg.layout = args.layout
@@ -90,9 +104,6 @@ def main(argv: Sequence[str] | None = None) -> int:
                 cfg.file_links = False
             flags = NoteMeta(course=args.course, label=args.label, date=args.date)
             if args.command == "render":
-                if args.out and len(args.notes) > 1:
-                    print("typeup: --out works with one note only", file=sys.stderr)
-                    return 2
                 for note in args.notes:
                     print(f"ok: {render_note(note, cfg, args.out, flags)}")
             else:

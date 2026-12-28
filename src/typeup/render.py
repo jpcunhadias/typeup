@@ -118,6 +118,28 @@ def default_output(note: Path) -> Path:
     return (pdf_dir if pdf_dir.is_dir() else note.parent) / f"{note.stem}.pdf"
 
 
+def render_report(source: Path, out: Path | None = None) -> Path:
+    """Render a standalone report without note metadata, marks or file rewriting."""
+    if not source.is_file():
+        raise RenderError(f"no such report: {source}")
+    pandoc_version()
+    out = out or default_output(source)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    args = [
+        str(source),
+        "--from=markdown+bracketed_spans",
+        "--pdf-engine=xelatex",
+        "--fail-if-warnings",
+        "--variable=fontsize:11pt",
+        f"--include-in-header={DATA_DIR / 'report-header.tex'}",
+        f"--lua-filter={DATA_DIR / 'report.lua'}",
+        f"--resource-path={source.parent}",
+        f"--output={out}",
+    ]
+    run_pandoc(args, None, Config(file_links=False), out)
+    return out
+
+
 def render_note(
     note: Path, cfg: Config, out: Path | None = None, flags: NoteMeta | None = None
 ) -> Path:
