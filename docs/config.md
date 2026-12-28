@@ -21,6 +21,13 @@ The default font is TeX Gyre Heros, a Helvetica-like font that ships
 with TeX Live. It is loaded by file name, so it works without installing
 fonts system-wide. Maths uses Latin Modern Math.
 
+## Bundled layouts
+
+Use `typeup layouts` to see the available IDs. The config key `layout` sets
+the default for notes only. Use `academic/classic` or `academic/margin`
+or their aliases `classic` and `d`. An explicit CLI choice wins. Reports
+ignore this file, including the default note layout.
+
 ## Layout D
 
 Use `--layout d` to try the serif layout on a single note or on a whole

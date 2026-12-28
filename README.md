@@ -3,7 +3,13 @@
 [![CI](https://github.com/jpcunhadias/typeup/actions/workflows/ci.yml/badge.svg)](https://github.com/jpcunhadias/typeup/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-Turn typed-up lecture notes in Markdown into clean, consistent PDFs.
+Render Markdown notes and reports as PDFs with [four bundled layouts](docs/gallery/).
+
+```sh
+typeup layouts
+typeup render lecture.md --layout academic/margin
+typeup render report.md --layout reports/executive
+```
 
 typeup is for notes typed from handwriting, board photos or slides, where
 you need to see where each line came from. Its pandoc filter and LaTeX
@@ -105,6 +111,7 @@ in the margin. The default is `classic`.
 
 ## Documentation
 
+- [Layout gallery](docs/gallery/) and [report syntax](docs/reports.md)
 - [Note syntax](docs/syntax.md): marks, content boxes, legend, links
 - [Header metadata](docs/metadata.md): file names, front matter, flags
 - [Look and config](docs/config.md): fonts, margins, legend wording
@@ -125,8 +132,8 @@ pandoc note.md --from=markdown+bracketed_spans --pdf-engine=xelatex \
 
 ## Contributing
 
-See the [layout roadmap](docs/roadmap.md) for the current designs and
-the proposed module interface.
+See the [layout author guide](docs/architecture/layouts.md) and
+[roadmap](docs/roadmap.md).
 
 Bug reports, examples of notes that render badly, and pull requests are
 welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the

@@ -1,0 +1,33 @@
+% Executive report. Keep the report filter's structure and the author's order.
+\newfontfamily\briefserif{texgyrepagella}[Extension=.otf,UprightFont=*-regular,
+  BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\definecolor{ink}{HTML}{182F34}
+\definecolor{muted}{HTML}{465E62}
+\definecolor{accent}{HTML}{006862}
+\definecolor{rulegray}{HTML}{B9CFCA}
+\definecolor{panel}{HTML}{EAF3F0}
+\definecolor{indexcolour}{HTML}{A14E24}
+\renewcommand{\reportmeta}[2]{%
+  \fancyhead[L]{\small\bfseries\color{accent}#1}%
+  \fancyhead[R]{\small\color{muted}#2}}
+\renewcommand{\headrule}{{\color{accent}\hrule height 1.4pt}}
+\typeupfolio{rulegray}{\small\color{muted}}
+\renewcommand{\reporttitle}[2]{%
+  \fancyfoot[L]{\small\color{muted}#1}%
+  {\briefserif\fontsize{30}{34}\selectfont\bfseries\color{ink}#1\par}%
+  \ifblank{#2}{}{{\color{accent}\large #2\par}}%
+  \vspace{6pt}}
+\renewcommand{\reportmetric}[3]{%
+  \begingroup\setlength{\fboxsep}{7pt}%
+  \colorbox{panel}{\begin{minipage}[t]{\dimexpr\linewidth/#1-2\fboxsep-3pt\relax}
+    \raggedleft{\small\color{muted}#2\par}\vspace{4pt}%
+    {\briefserif\bfseries\fontsize{15}{18}\selectfont\color{ink}#3\par}%
+  \end{minipage}}\endgroup}
+\titleformat{\section}{\briefserif\bfseries\fontsize{24}{28}\selectfont\color{ink}}{}{0pt}{}
+\newcounter{briefsection}
+\newcommand{\briefindex}{\stepcounter{briefsection}%
+  \makebox[25pt][l]{\color{indexcolour}\small
+    \ifnum\value{briefsection}<10 0\fi\arabic{briefsection}}}
+\titleformat{\subsection}{\bfseries\large\color{ink}}{}{0pt}{\briefindex}
+\titlespacing*{\subsection}{0pt}{16pt}{5pt}
+\AtBeginDocument{\raggedright\setlength{\parskip}{6pt}}

@@ -40,9 +40,7 @@
   {\color{addedframe}\bfseries\addfontfeatures{LetterSpace=5}\MakeUppercase{\notecourse}}%
   \ifdefempty{\notelabel}{}{\ifdefempty{\notecourse}{}{\enspace/\enspace}\notelabel}}
 \fancyhead[R]{\noteui\notedate}
-\renewcommand{\footrulewidth}{.6pt}
-\renewcommand{\footrule}{{\color{noteline}\hrule height\footrulewidth\vskip 6pt}}
-\fancyfoot[R]{\noteui\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}
+\typeupfolio{noteline}{\noteui}
 \renewcommand{\notemetaline}{}
 \titleformat{\section}{\filright\bfseries\fontsize{26}{29}\selectfont\color{headcol}}
   {}{0pt}{}[{\vspace{4pt}\color{noteline}\titlerule[.65pt]}]

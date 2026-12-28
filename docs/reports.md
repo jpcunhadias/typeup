@@ -1,6 +1,14 @@
-# Analytical reports
+# Reports
 
-[Preview the first page](images/report.png)
+[Compare the analytical and executive layouts](gallery/#reports).
+Both use the same source. The executive layout gives figures a shaded
+background and numbers second-level headings. It preserves all content,
+including explicit page breaks, and can run to additional pages.
+
+```sh
+typeup render report.md --layout reports/analytical -o analytical.pdf
+typeup render report.md --layout reports/executive -o executive.pdf
+```
 
 Run `typeup render examples/report/report.md --document report -o sample.pdf`
 from a checkout to try the [fictional example](../examples/report/report.md).
@@ -8,8 +16,7 @@ The [chart script](../examples/report/chart.py) is optional. Its vector PDF
 is included, so rendering requires only the normal Typeup dependencies.
 
 Reports use A4, TeX Gyre Heros and a separate filter and header. Note
-settings, file name metadata, marks and numbering do not apply. Omit
-`--document` for the usual notes.
+settings, file name metadata, marks and numbering do not apply. The layout ID selects the document type.
 
 ```markdown
 ---
