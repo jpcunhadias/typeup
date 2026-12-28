@@ -1,0 +1,9 @@
+schema = 1
+document = "report"
+name = "Executive report"
+description = "Numbered sections with a prominent row of key figures"
+headers = ["@reports/report-header.tex", "@common/folio.tex", "header.tex"]
+filters = ["@reports/report.lua"]
+
+[variables]
+fontsize = "11pt"

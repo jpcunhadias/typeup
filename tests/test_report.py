@@ -1,5 +1,6 @@
 """Standalone reports have their own metadata, style and pagination."""
 
+import re
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
@@ -64,14 +65,33 @@ def test_report_pdf(tmp_path: Path) -> None:
 @pytest.mark.tex
 @needs_xelatex
 @needs_poppler
-def test_long_report_table_continues(tmp_path: Path) -> None:
+@pytest.mark.parametrize("layout", ["reports/analytical", "reports/executive"])
+def test_long_report_table_continues(tmp_path: Path, layout: str) -> None:
     source = tmp_path / "report.md"
     source.write_text(
         "| Name | Value |\n|:---|---:|\n" + "".join(f"| Item{i} | {i} |\n" for i in range(120))
     )
-    pdf = render_report(source)
+    pdf = render_report(source, layout=layout)
     text = subprocess.check_output(["pdftotext", pdf, "-"], text=True)
     assert text.count("Name") >= 3 and text.count("Item") == 120
     source.write_text("![](absent.pdf)")
     with pytest.raises(RenderError):
-        render_report(source, tmp_path / "missing.pdf")
+        render_report(source, tmp_path / "missing.pdf", layout=layout)
+
+
+@pytest.mark.tex
+@needs_xelatex
+@needs_poppler
+def test_same_content_in_both_designs(tmp_path: Path) -> None:
+    def extract(layout: str) -> str:
+        pdf = tmp_path / f"{layout}.pdf"
+        assert main(["render", str(EXAMPLE), "--layout", f"reports/{layout}", "-o", str(pdf)]) == 0
+        text = subprocess.check_output(["pdftotext", "-layout", pdf, "-"], text=True)
+        assert len([page for page in text.split("\f") if page.strip()]) == 2
+        # The analytical layout sometimes hyphenates "household" over a line break.
+        return re.sub(r"(?<=\w)-\n\s*(?=[a-z])", "", text)
+
+    analytical = extract("analytical")
+    executive = extract("executive")
+    assert re.findall(r"(?m)^\s*(0\d) +", executive) == [f"{i:02}" for i in range(1, 9)]
+    assert re.sub(r"(?m)^ *0\d +", "", executive).split() == analytical.split()
