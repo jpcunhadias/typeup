@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -77,6 +78,37 @@ def test_render_and_combine(tmp_path: Path) -> None:
 
 @pytest.mark.tex
 @needs_xelatex
+def test_pdf_page_destinations(tmp_path: Path) -> None:
+    if shutil.which("texlua") is None:
+        pytest.skip("texlua not installed")
+    note = tmp_path / "note.md"
+    note.write_text(
+        "[Upper](<Week one.PDF#page=3>)\n\n[Lower](week.pdf#page=12)\n\n[Start](week.pdf)\n"
+    )
+    (tmp_path / "pdf").mkdir()
+    pdf = render_note(note, Config(file_links=True))
+    assert pdf.parent == tmp_path / "pdf"
+    # Read the PDF actions with TeX Live's PDF library. A URI can look
+    # right in the LaTeX while silently losing its destination page.
+    script = tmp_path / "destinations.lua"
+    script.write_text(
+        """local doc = pdfe.open(arg[1])
+local links = pdfe.getpage(doc, 1).Annots
+for i = 1, #links do
+  local action = links[i].A
+  if action.S == "GoToR" then print(action.F, action.D[1]) end
+end
+"""
+    )
+    targets = subprocess.check_output(["texlua", script, pdf], text=True).splitlines()
+    # Remote destinations are zero-based. Each link has its own page.
+    # The file is named from the folder of the PDF: Apple's viewers do
+    # not resolve an absolute path.
+    assert targets == ["../Week one.PDF\t2", "../week.pdf\t11", "../week.pdf\t0"]
+
+
+@pytest.mark.tex
+@needs_xelatex
 def test_no_local_paths_in_pdf(tmp_path: Path) -> None:
     """With --no-file-links a note's PDF must not hold the local folder."""
     notes = _copy_examples(tmp_path)
@@ -122,6 +154,44 @@ def test_combine_namespaces_anchors_per_note(tmp_path: Path) -> None:
     assert "\\label{note1-intro}" in out and "\\label{note2-intro}" in out
     second = out[out.index("\\label{note2-two}") :]
     assert "\\hyperref[note2-intro]{the intro}" in second
+
+
+@pytest.mark.tex
+@needs_xelatex
+@pytest.mark.parametrize("layout", ["classic", "d"])
+def test_box_links_round_trip_in_each_note(tmp_path: Path, layout: str) -> None:
+    """Check actual destinations, including two notes with identical IDs."""
+    if shutil.which("pdftohtml") is None:
+        pytest.skip("pdftohtml not installed")
+    body = r"""# Rule
+
+\newpage
+
+::: {#result .theorem}
+Statement. [Details](#details)
+:::
+
+\newpage
+
+## Appendix
+
+::: {#details .proof}
+Argument. [Back](#result)
+:::
+"""
+    for day in ("01", "02"):
+        (tmp_path / f"2026-01-{day} note.md").write_text(body)
+    cfg = Config(file_links=False, layout=layout)
+    single = render_note(dated_notes(tmp_path)[0], cfg, out=tmp_path / "single.pdf")
+    combined, _ = combine_notes(tmp_path, tmp_path / "all.pdf", cfg)
+    for pdf, pages in [(single, [3, 2]), (combined, [4, 3, 7, 6])]:
+        xml = subprocess.check_output(["pdftohtml", "-xml", "-stdout", "-i", pdf], text=True)
+        links = [
+            a.attrib["href"].split("#")[-1]
+            for a in ET.fromstring(xml).iter("a")
+            if "".join(a.itertext()) in {"Details", "Back"}
+        ]
+        assert links == [str(page) for page in pages]
 
 
 @needs_pandoc

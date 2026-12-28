@@ -264,6 +264,11 @@ function Div(div)
         open = open .. "{" .. latex_title(div.attributes["title"]) .. "}"
       end
       local out = pandoc.List({ pandoc.RawBlock("latex", open) })
+      -- Keep the anchor inside the box so it moves with the box at page
+      -- breaks. Let pandoc escape the ID exactly as it does for links.
+      if div.identifier ~= "" then
+        out:insert(pandoc.Div({}, pandoc.Attr(div.identifier)))
+      end
       out:extend(box_tables(div.content))
       out:insert(pandoc.RawBlock("latex", "\\end{" .. env .. "}"))
       return out
@@ -341,6 +346,23 @@ end
 -- extra lines kept free before a table: its rules, head and a first row
 -- that may wrap onto two or three lines
 local TABLE_ROOM = 5
+local layout_d = tostring(PANDOC_WRITER_OPTIONS.variables["typeup-layout"]) == "d"
+
+-- Layout D prints the opening label in the first paragraph. Reserving
+-- space *after* that label would end the paragraph and strand the label.
+local function reserve_space(out, command)
+  local pos = #out + 1
+  if layout_d then
+    local i = #out
+    if out[i] and out[i].t == "Div" and out[i].identifier ~= "" then i = i - 1 end
+    local prev = out[i]
+    if prev and prev.t == "RawBlock" and
+        (prev.text:match("^\\begin{mark") or prev.text:match("^\\begin{nb")) then
+      pos = i
+    end
+  end
+  out:insert(pos, pandoc.RawBlock("latex", command))
+end
 
 local function keep_with_next(blocks, top)
   local out, fresh, in_run = pandoc.List(), top, false
@@ -361,11 +383,16 @@ local function keep_with_next(blocks, top)
         -- started, and longtable then prints its head again at the top of
         -- the next page, above the heading. The extra lines are for the
         -- table's rules, head and first row.
-        local before_table = blocks[i + n] and blocks[i + n].t == "Table"
+        -- A display directly between the paragraph and a table can cause
+        -- the same repeated head when the narrower Layout D column wraps.
+        local following = blocks[i + n]
+        if layout_d and following and display_math_only(following) then
+          following = blocks[i + n + 1]
+        end
+        local before_table = following and following.t == "Table"
         local lines = 3 + 3 * n + (before_table and TABLE_ROOM or 0)
-        out:insert(pandoc.RawBlock("latex",
-          (before_table and "\\Needspace{" or "\\needspace{")
-          .. lines .. "\\baselineskip}"))
+        reserve_space(out, (before_table and "\\Needspace{" or "\\needspace{")
+          .. lines .. "\\baselineskip}")
       end
       out:insert(block)
       if block.t ~= "Header" then
@@ -495,13 +522,36 @@ end
 
 -- Links to the course's own files ([the slides](../moodle/slides-05.pdf),
 -- written relative to the note): typeup sets TYPEUP_NOTES_DIR to the
--- note's folder, and the link becomes an absolute file link, so it opens
--- from the PDF wherever the PDF is (notes/pdf/, a combined PDF). The PDF
--- then holds that absolute path: typeup --no-file-links leaves the
--- variable unset and links as written. Web links and #anchors are left
--- alone.
+-- note's folder and TYPEUP_OUTPUT_DIR to the folder of the PDF it
+-- writes, and the link is rewritten so that it opens from that PDF
+-- (notes/pdf/, a combined PDF). A link to a PDF becomes a path relative
+-- to the output folder; a link to any other file becomes an absolute
+-- file:// URL, so the PDF then holds that path. typeup --no-file-links
+-- leaves both variables unset and links as written. Web links and
+-- #anchors are left alone.
 local notes_dir = os.getenv("TYPEUP_NOTES_DIR")
 if notes_dir == "" then notes_dir = nil end
+local output_dir = os.getenv("TYPEUP_OUTPUT_DIR")
+if output_dir == "" then output_dir = nil end
+
+local function split_path(path)
+  local parts = {}
+  for part in path:gmatch("[^/]+") do table.insert(parts, part) end
+  return parts
+end
+
+-- Both paths are absolute and hold no "." or "..".
+local function relative_to(path, base)
+  local target, from = split_path(path), split_path(base)
+  local shared = 0
+  while shared < #target - 1 and shared < #from and target[shared + 1] == from[shared + 1] do
+    shared = shared + 1
+  end
+  local parts = {}
+  for _ = shared + 1, #from do table.insert(parts, "..") end
+  for i = shared + 1, #target do table.insert(parts, target[i]) end
+  return table.concat(parts, "/")
+end
 
 local function file_url(path)
   return "file://" .. path:gsub("[^%w/%-%._~]", function(c)
@@ -514,6 +564,19 @@ function Link(link)
   if not notes_dir or t == "" or t:match("^#") or t:match("^%a[%w+.-]*:") then
     return nil
   end
+  -- Split before decoding: %23 is part of the filename, never a fragment.
+  -- hyperref accepts a one-based page number and writes a PDF destination.
+  local pdf, page = t:match("^([^#]+%.[pP][dD][fF])#page=(.*)$")
+  local option = ""
+  if pdf then
+    -- TeX counters hold signed 32-bit integers.
+    local n = page:match("^%d+$") and tonumber(page)
+    if not n or n < 1 or n > 2147483647 then
+      error("typeup: invalid PDF page in " .. t .. " (use #page=1 or higher)", 0)
+    end
+    t = pdf
+    option = "[page=" .. n .. "]"
+  end
   t = t:gsub("%%(%x%x)", function(h) return string.char(tonumber(h, 16)) end)
   local path = t:match("^/") and t or pandoc.path.join({ notes_dir, t })
   local parts = {}
@@ -522,14 +585,25 @@ function Link(link)
     elseif part ~= "." then table.insert(parts, part) end
   end
   path = "/" .. table.concat(parts, "/")
-  -- a PDF: a plain path, which hyperref makes a GoToR link (Preview opens
-  -- it; a %20 there would not be decoded); anything else: a file:// URL
-  if not path:lower():match("%.pdf$") then
+  -- a PDF: a plain path, which hyperref makes a GoToR link (a %20 there
+  -- would not be decoded); anything else: a file:// URL
+  local ext = path:match("%.([pP][dD][fF])$")
+  if not ext then
     link.target = file_url(path)
     return link
   end
+  -- Apple's PDFKit (Preview, Skim) joins an absolute GoToR path onto the
+  -- folder of the open PDF and then finds neither the file nor the page.
+  -- It resolves a path relative to that folder, as other viewers do.
+  if output_dir then path = relative_to(path, output_dir) end
   -- written as raw \href: pandoc would turn spaces into %20 again
   local text = pandoc.write(pandoc.Pandoc({ pandoc.Plain(link.content) }), "latex"):gsub("[ \t\r\n]+$", "")
   local target = path:gsub("[#%%{}\\]", "\\%0")
-  return pandoc.RawInline("latex", "\\href{" .. target .. "}{" .. text .. "}")
+  local href = "\\href" .. option .. "{" .. target .. "}{" .. text .. "}"
+  -- hyperref's PDF extension check is case-sensitive. Limit the override
+  -- to this link so that the next one still recognises lowercase .pdf.
+  if ext ~= "pdf" then
+    href = "{\\hypersetup{extension=" .. ext .. "}" .. href .. "}"
+  end
+  return pandoc.RawInline("latex", href)
 end

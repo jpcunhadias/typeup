@@ -26,7 +26,8 @@ Open questions:
 
 ## Smaller ideas
 
-- Relative file links that work from `pdf/` without absolute paths.
+- Relative links to files other than PDFs, so that no absolute path is
+  left in the output.
 - A neutral default wording for the legend, with the current
   "helper typing for you" voice as an option.
 - A `typeup new` command that creates a dated note from a template.

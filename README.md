@@ -95,6 +95,10 @@ otherwise next to the note. The header of the page above reads
 `render` and `combine` take `--course`, `--label` and `--date` to set the
 header, and `--no-file-links` (see [docs/syntax.md](docs/syntax.md#links-to-files)).
 
+Use `--layout d` on either command for [Layout D](docs/config.md#layout-d),
+with serif text, numbered steps and room for short questions and citations
+in the margin. The default is `classic`.
+
 ## Documentation
 
 - [Note syntax](docs/syntax.md): marks, content boxes, legend, links

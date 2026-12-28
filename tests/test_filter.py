@@ -102,6 +102,12 @@ def test_box_title_keeps_accented_letters_whole(title: str) -> None:
     assert title in out
 
 
+def test_box_id_uses_pandoc_label_escaping() -> None:
+    out = to_latex("::: {#résultat .theorem}\nBody.\n:::\n\n[Back](#résultat)\n")
+    label = out.split(r"\hyperref[")[1].split("]")[0]
+    assert out.index("nbtheorem") < out.index(r"\label{" + label + "}") < out.index("Body.")
+
+
 def test_legend_and_proof() -> None:
     out = to_latex("::: legend\nx\n:::\n\n::: proof\ny\n:::\n")
     assert "\\begin{notelegend}" in out
@@ -189,3 +195,52 @@ def test_impossible_date_stops_the_render(date: str) -> None:
 
 def test_leap_day_and_weekday() -> None:
     assert "{Thu 29 Feb 2024}" in to_latex("# T\n", "--metadata=date:2024-02-29")
+
+
+def test_pdf_page_links(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TYPEUP_NOTES_DIR", "/Course/notes")
+    monkeypatch.delenv("TYPEUP_OUTPUT_DIR", raising=False)
+    out = to_latex(
+        "[Notes](<../Week one.pdf#page=12>)\n\n"
+        "[start](../Week%20one.pdf)\n\n"
+        "[web](https://example.org/book.pdf#page=4)\n\n"
+        "[literal](../file.pdf%23page=2)\n"
+    )
+    assert r"\href[page=12]{/Course/Week one.pdf}{Notes}" in out
+    assert r"\href{/Course/Week one.pdf}{start}" in out
+    assert r"https://example.org/book.pdf\#page=4" in out
+    assert r"file:///Course/file.pdf\%23page\%3D2" in out
+
+
+@pytest.mark.parametrize(
+    ("output_dir", "path"),
+    [
+        ("/Course/notes/pdf", "../../Week one.pdf"),
+        ("/Course", "Week one.pdf"),
+        ("/Other/place", "../../Course/Week one.pdf"),
+        ("/Course/Week one.pdf", "../Week one.pdf"),
+    ],
+)
+def test_pdf_links_are_relative_to_the_output_folder(
+    monkeypatch: pytest.MonkeyPatch, output_dir: str, path: str
+) -> None:
+    monkeypatch.setenv("TYPEUP_NOTES_DIR", "/Course/notes")
+    monkeypatch.setenv("TYPEUP_OUTPUT_DIR", output_dir)
+    out = to_latex("[Notes](<../Week one.pdf#page=12>)\n\n[photo](../board.jpg)\n")
+    assert rf"\href[page=12]{{{path}}}{{Notes}}" in out
+    # a viewer hands any other file to the system by its full URL
+    assert "file:///Course/board.jpg" in out
+
+
+def test_private_pdf_page_links(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("TYPEUP_NOTES_DIR", raising=False)
+    out = to_latex("[p. 10](../week.pdf#page=12)\n")
+    assert r"\href{../week.pdf\#page=12}" in out
+
+
+@pytest.mark.parametrize("page", ["0", "-1", "xyz", "2147483648"])
+def test_invalid_pdf_page(monkeypatch: pytest.MonkeyPatch, page: str) -> None:
+    monkeypatch.setenv("TYPEUP_NOTES_DIR", "/Course/notes")
+    with pytest.raises(subprocess.CalledProcessError) as err:
+        to_latex(f"[source](../book.pdf#page={page})\n")
+    assert "typeup: invalid PDF page" in err.value.stderr

@@ -1,0 +1,132 @@
+% Layout D overrides for notes-header.tex. Use fonts by filename so the
+% same document also works on a TeX Live installation without system fonts.
+\usepackage{ragged2e}
+\usepackage{fvextra}
+\fvset{breaklines=true,breakanywhere=true}
+\IfFontExistsTF{LibertinusSerif-Regular.otf}{%
+  \setmainfont{LibertinusSerif}[Extension=.otf,UprightFont=*-Regular,
+    BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]}{%
+  \setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,
+    BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]}
+\IfFontExistsTF{LibertinusMath-Regular.otf}{\setmathfont{LibertinusMath-Regular.otf}}{}
+\IfFontExistsTF{FiraSans-Regular.otf}{%
+  \setsansfont{FiraSans}[Scale=1,Extension=.otf,UprightFont=*-Regular,
+    BoldFont=*-SemiBold,ItalicFont=*-Italic,BoldItalicFont=*-SemiBoldItalic]}{%
+  \setsansfont{texgyreheros}[Scale=.94,Extension=.otf,UprightFont=*-regular,
+    BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]}
+
+\definecolor{headcol}{HTML}{152C3B}
+\definecolor{addedframe}{HTML}{006862}
+\definecolor{noteshade}{HTML}{EDF5F3}
+\definecolor{noterust}{HTML}{99451D}
+\definecolor{metacol}{HTML}{455D6C}
+\definecolor{noteline}{HTML}{C5D4D5}
+\colorlet{rowstripe}{noteshade!75}
+\AtBeginDocument{\raggedbottom\RaggedRight\color{headcol}%
+  \setlength{\parskip}{6pt plus 1pt minus 1pt}%
+  \fontsize{12.2}{16.2}\selectfont
+  \setlength{\abovedisplayskip}{8pt}\setlength{\belowdisplayskip}{8pt}}
+\AtBeginEnvironment{longtable}{\small\setlength{\tabcolsep}{4pt}}
+
+% Extend the header, footer and title across the outer column.
+\newlength{\notewidth}
+\setlength{\notewidth}{\dimexpr\textwidth+\marginparsep+\marginparwidth\relax}
+\newcommand{\noteui}{\sffamily\fontsize{9.5}{12.3}\selectfont\color{metacol}}
+\setlength{\headheight}{16pt}
+\setlength{\headwidth}{\notewidth}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\noteui
+  {\color{addedframe}\bfseries\addfontfeatures{LetterSpace=5}\MakeUppercase{\notecourse}}%
+  \ifdefempty{\notelabel}{}{\ifdefempty{\notecourse}{}{\enspace/\enspace}\notelabel}}
+\fancyhead[R]{\noteui\notedate}
+\renewcommand{\footrulewidth}{.6pt}
+\renewcommand{\footrule}{{\color{noteline}\hrule height\footrulewidth\vskip 6pt}}
+\fancyfoot[R]{\noteui\textbf{\thepage}\enspace/\enspace\pageref*{LastPage}}
+\renewcommand{\notemetaline}{}
+\titleformat{\section}{\filright\bfseries\fontsize{26}{29}\selectfont\color{headcol}}
+  {}{0pt}{}[{\vspace{4pt}\color{noteline}\titlerule[.65pt]}]
+\titlespacing*{\section}{0pt}{8pt}{12pt}[\dimexpr\textwidth-\notewidth\relax]
+\titleformat{\subsection}{\raggedright\sffamily\bfseries\fontsize{14}{17}\selectfont
+  \color{headcol}}{}{0pt}{}
+\titleformat{\subsubsection}{\raggedright\sffamily\bfseries\fontsize{12}{15}\selectfont
+  \color{addedframe}}{}{0pt}{}
+\newcommand{\notestep}[1]{\makebox[26pt][l]{\color{addedframe}\small #1}}
+
+\makeatletter
+% Measure the typeset note and citations independently. A five-line margin
+% is enough for a question and a short reference. Longer material returns
+% to the text column. The row reserves the height of its taller column.
+\newcommand{\notemaxheight}{65pt}
+\newsavebox{\notesidebox}
+\newsavebox{\notelinkbox}
+\newcommand{\notecitebreak}{\enspace\textperiodcentered\enspace}
+\newcommand{\notelabelbreak}{\par\smallskip\color{metacol}}
+\newcommand{\notemeasure}[3]{%
+  \sbox{#1}{\begin{minipage}[t]{\marginparwidth}\raggedright
+    \renewcommand{\notecitebreak}{\par}%
+    \leavevmode\noteui\color{#2}#3\end{minipage}}}
+\newenvironment{notepair}{\par}{%
+  \end{minipage}\hspace{\marginparsep}%
+  \vtop{\ifvoid\notesidebox\else\hbox{\usebox{\notesidebox}}\fi
+    \ifvoid\notelinkbox\else
+      \ifvoid\notesidebox\else\smallskip\fi
+      \hbox{\usebox{\notelinkbox}}\fi}%
+  \hss\egroup}
+\newcommand{\noteside}[3]{%
+  \ifblank{#2}{}{%
+    \notemeasure{\notesidebox}{#1}{#2}%
+    \ifdim\dimexpr\ht\notesidebox+\dp\notesidebox\relax>\notemaxheight
+      {\renewcommand{\notelabelbreak}{\enspace}#2\par}\nobreak
+      \setbox\notesidebox=\box\voidb@x
+    \fi}%
+  \ifblank{#3}{}{%
+    \notemeasure{\notelinkbox}{addedframe}{#3}%
+    \ifdim\dimexpr\ht\notesidebox+\dp\notesidebox+\ht\notelinkbox+\dp\notelinkbox+3pt\relax>\notemaxheight
+      {\noteui #3\par}\nobreak
+      \setbox\notelinkbox=\box\voidb@x
+    \fi}%
+  \noindent\hbox to \linewidth\bgroup
+  \begin{minipage}[t]{\linewidth}\RaggedRight\ignorespaces}
+\makeatother
+
+% Keep the wording of existing annotations, including explicit legends.
+% A run-in label travels with the first line of text, even inside a proof.
+\makeatletter
+\newcommand{\notetag}[2]{\par\noindent
+  {\sffamily\bfseries\small\color{#1}#2}\nobreak\enspace\@ifnextchar\par{\@gobble}{}}
+\makeatother
+\renewenvironment{markadded}{\notetag{metacol}{Added\legendrole{\addedrole}}}{\par}
+\renewenvironment{markyour}{\notetag{noterust}{Your mark\legendrole{\yourrole}}}{\par}
+\renewenvironment{markunclear}{\notetag{noterust}{Unclear\legendrole{\unclearrole}}}{\par}
+\renewenvironment{marksource}[1]{\notetag{metacol}{#1\legendrole{\sourcerole}}}{\par}
+\renewenvironment{notelegend}{\par\toggletrue{inlegend}\small
+  \notetag{metacol}{How to read this note}\par\nopagebreak}{\par}
+\renewenvironment{nbproof}[1]{\notetag{addedframe}{Proof\ifblank{#1}{}{ (#1)}}}
+  {\ifhmode\unskip\else\nobreak\noindent\fi\nobreak\hfill\(\square\)\par}
+
+% Keep a lecturer's number when the title already starts with one.
+\ExplSyntaxOn
+\newcommand{\notetitle}[2]{
+  \regex_match:nnTF {\A #1 \s+ [0-9]} {#2}
+    {#2}
+    {#1\nobreakspace\arabic{tcb@cnt@nbdefinition}\ifblank{#2}{}{\enspace\textperiodcentered\enspace #2}}
+}
+\ExplSyntaxOff
+\newcommand{\noteheading}[2]{\par\stepcounter{tcb@cnt@nbdefinition}%
+  {\sffamily\bfseries\color{addedframe}\notetitle{#1}{#2}\par}\nopagebreak}
+\newcommand{\plainnote}[2]{%
+  \renewenvironment{#1}[1]{\noteheading{#2}{##1}}{\par}}
+\plainnote{nbdefinition}{Definition}
+\plainnote{nbexample}{Example}
+\plainnote{nbexercise}{Exercise}
+\plainnote{nbremark}{Remark}
+\newtcolorbox{noteresult}{enhanced,breakable,frame hidden,boxrule=0pt,arc=0pt,
+  colback=noteshade,coltext=headcol,left=7pt,right=7pt,top=6pt,bottom=6pt,
+  before skip=9pt,after skip=9pt}
+\newcommand{\resultnote}[2]{%
+  \renewenvironment{#1}[1]{\begin{noteresult}\noteheading{#2}{##1}}{\end{noteresult}}}
+\resultnote{nbtheorem}{Theorem}
+\resultnote{nbproposition}{Proposition}
+\resultnote{nblemma}{Lemma}
+\resultnote{nbcorollary}{Corollary}

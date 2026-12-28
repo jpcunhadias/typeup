@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from . import FILTER, HEADER, MPLSTYLE, TEMPLATES_DIR, __version__
-from .config import load
+from .config import LAYOUTS, load
 from .meta import NoteMeta, iso_date
 from .render import RenderError, combine_notes, render_note
 from .tex import CompileError, compile_tex
@@ -33,6 +33,7 @@ def _meta_flags(p: argparse.ArgumentParser) -> None:
 
 
 def _render_flags(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--layout", choices=LAYOUTS, help="page layout (overrides the config file)")
     p.add_argument(
         "--no-file-links",
         action="store_true",
@@ -83,6 +84,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.command in ("render", "combine"):
             cfg = load()
+            if args.layout:
+                cfg.layout = args.layout
             if args.no_file_links:
                 cfg.file_links = False
             flags = NoteMeta(course=args.course, label=args.label, date=args.date)

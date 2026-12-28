@@ -6,13 +6,26 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `render` and `combine` accept `--layout d` for serif notes with a wide
+  outer margin, optional numbered steps and inline annotation labels.
+- Local PDF links accept `#page=N` to open a specific page in the source.
+
 ### Changed
 
+- Layout D keeps short questions beside their answers and groups nearby
+  citations. Crowded references and tall notes move into the text.
 - Roomier default spacing for easier reading: line spacing 1.25 (was 1.15),
   3 cm margins (was 2.3 cm), and a larger gap between paragraphs.
 
 ### Fixed
 
+- Links to local PDFs open from viewers built on Apple's PDFKit, such as
+  Skim. The path is now relative to the output folder. PDFKit does not
+  resolve an absolute one and loses the page with it.
+- Links to labelled content boxes, including theorem and proof blocks,
+  now work in individual and combined PDFs.
 - A table that starts near the bottom of a page no longer leaves a copy
   of its head at the top of the next page, above its own heading.
 - Lists, tables, formulas and code that follow a labelled line in a

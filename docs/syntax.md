@@ -59,6 +59,71 @@ Classes: `definition`, `theorem`, `proposition`, `lemma`, `corollary`,
 - Marks work inside content boxes.
 - A div with any other class is left alone.
 
+### Linking a statement to its proof
+
+Give each box a unique ID within the note. For example, put the statement
+in the lecture and the proof in an appendix.
+
+```markdown
+::: {#duality .theorem title="Weak duality"}
+Every feasible dual value bounds the primal optimum. [Proof](#dual-proof)
+:::
+
+## Appendix
+
+::: {#dual-proof .proof}
+… [Back to the theorem](#duality)
+:::
+```
+
+You can reuse both IDs in a different note. `typeup combine` keeps each
+pair of links within its own note.
+
+## Steps and margin notes
+
+In [Layout D](config.md#layout-d), add `{.step}` to a heading to number
+a procedure. The sequence restarts at each level-one heading and at the
+start of each note. Other headings retain their own wording and numbering.
+
+Put a short `aside` or `question` immediately before the paragraph it
+belongs to. A bold first line makes an optional label. Keep the next line
+in the same paragraph.
+
+```markdown
+## Find the candidates {.step}
+
+::: question
+**My question**
+Does a zero slope guarantee a minimum?
+:::
+
+::: aside
+[Lecture 3, p. 5](slides.pdf#page=5)
+:::
+
+A zero slope only identifies a candidate. For $g(t)=t^3$, the slope
+vanishes at zero and the function keeps increasing through it.
+```
+
+Group annotations for one paragraph directly above it. Layout D gives
+the last eligible question priority over a general aside. Earlier questions
+and other comments stay in the text. An `aside` containing just a link
+counts as a citation. These citations appear in order below the question
+or on their own if the margin is empty.
+
+The renderer measures the margin content before placing it. It allows
+about five lines (65 pt) beside one paragraph. If the references do not fit,
+they move together to a compact line above the paragraph. A question
+that is too tall stays in the text. Each pair takes the height of its
+taller column and moves together at a page break.
+
+Use a single short paragraph in each column. Each candidate margin note
+can contain up to 160 characters beside a paragraph of up to 600. Words
+and formulas over 16 characters, footnotes, explicit IDs and complex
+blocks stay in the text. Use short link labels even for long filenames.
+Classic renders the paragraphs in source order. Existing blockquote
+marks stay in the text in either layout.
+
 ## The legend
 
 A `::: legend` div draws a "How to read this note" frame. Put one short,
@@ -99,9 +164,30 @@ introduces comes after the box. Keep both inside the box, or both outside.
 ## Links to files
 
 A link to a local file, written relative to the note
-(`[the slides](../slides/week1.pdf)`), becomes an absolute file link. That
-way it still opens from a PDF stored elsewhere (`pdf/`, a combined PDF).
-The PDF then contains that absolute path, including your user name.
+(`[the slides](../slides/week1.pdf)`), is rewritten so that it opens from
+the PDF typeup writes (`pdf/`, a combined PDF). A link to a PDF becomes a
+path relative to the folder of that output. A link to any other file
+becomes an absolute `file://` link.
+
+To open a specific page, append `#page=N` to a local PDF link. Count from
+1 at the first page of the file, including the cover. The visible citation
+can use the printed page number. For example, if printed page 10 is the
+twelfth page of the PDF, write
+
+```markdown
+[Week 1, p. 10](<../slides/Week one.pdf#page=12>)
+```
+
+The angle brackets allow spaces in the filename. The PDF viewer must
+support links to pages in other PDFs. Typeup checks the number format
+but does not open the source file to check its length.
+
+A link to a PDF opens while the output stays in the folder it was rendered
+into. Render again after moving it. On macOS, Skim follows these links.
+Preview may refuse to open a second file. Both read accented letters in
+the name of a linked PDF wrongly, so keep those names in plain ASCII.
+
+Absolute links include the local path, which can contain your user name.
 Use `--no-file-links` (or `file_links = false` in the
 [config](config.md)) for PDFs you share: the links then stay as written.
 Web links and `#anchors` are never changed.

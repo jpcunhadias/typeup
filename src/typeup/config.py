@@ -34,6 +34,7 @@ DEFAULT_FONT_OPTIONS = (
     "BoldItalicFont=*-bolditalic",
 )
 
+LAYOUTS = ("classic", "d")
 LEGEND_KEYS = ("added", "your", "unclear", "source")
 
 
@@ -46,6 +47,7 @@ class Config:
     linestretch: float = 1.25
     file_links: bool = True
     legend: dict[str, str] = field(default_factory=dict)
+    layout: str = "classic"
 
 
 def config_path() -> Path:
@@ -61,6 +63,8 @@ def _check_types(path: Path, data: dict[str, Any]) -> None:
     def fail(key: str, want: str) -> None:
         raise ValueError(f"{path}: {key} must be {want}, not {data[key]!r}")
 
+    if data.get("layout", "classic") not in LAYOUTS:
+        fail("layout", 'one of "classic" or "d"')
     for key in ("mainfont", "fontsize", "margin"):
         if key in data and not (isinstance(data[key], str) and data[key].strip()):
             fail(key, "a non-empty string")
