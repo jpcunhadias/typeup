@@ -29,6 +29,9 @@ header add:
 The [example notes](examples/LinearAlgebra/notes/) and
 [their PDFs](examples/LinearAlgebra/notes/pdf/) show every feature.
 
+For standalone A4 reports with summary figures, charts and tables, use
+[`typeup render --document report`](docs/reports.md).
+
 ## Requirements
 
 - [pandoc](https://pandoc.org/installing.html) 3.0 or newer
