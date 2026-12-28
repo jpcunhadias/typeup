@@ -8,6 +8,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `--layout reports/executive` renders the same report source with a serif
+  headline, highlighted figures and numbered sections. See the [gallery](docs/gallery/).
 - `typeup layouts` lists the bundled designs. Use `--layout academic/classic`,
   `academic/margin` or `reports/analytical` to select one by ID. The original
   aliases and document defaults still work.

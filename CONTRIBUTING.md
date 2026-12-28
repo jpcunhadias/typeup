@@ -25,7 +25,7 @@ make examples   # figures, example PDFs, combined PDF, README screenshot
   runs the fast ones (pandoc only).
 - The filter tests (`tests/test_filter.py`) check pandoc's LaTeX output,
   so most filter changes can be tested without running TeX.
-- For a layout change, run `make examples` and look at the pages. Attach
+- For a layout change, run `make examples` and `make gallery`, then look at the pages. Attach
   a before/after screenshot to the pull request.
 - CI runs the same checks on Ubuntu and renders the examples. The
   rendered PDFs are attached to each run as an artifact.
@@ -38,7 +38,9 @@ make examples   # figures, example PDFs, combined PDF, README screenshot
 | `src/typeup/data/components/academic/notes-header.tex` | the look: colours, boxes, headers, headings |
 | `src/typeup/notes.mplstyle` | matplotlib style (`typeup.notes`) |
 | `src/typeup/meta.py` | header metadata from file names |
-| `src/typeup/render.py` | pandoc calls for `render` and `combine` |
+| `src/typeup/engine/` | manifest validation, discovery, selection and Pandoc execution |
+| `src/typeup/documents/` | note and report preparation |
+| `src/typeup/data/layouts/` | [bundled layout modules](docs/architecture/layouts.md) |
 | `src/typeup/tex.py` | `typeup tex` (latexmk) |
 | `examples/` | example notes and their rendered PDFs |
 | `docs/` | user documentation |
