@@ -8,6 +8,9 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `typeup layouts` lists the bundled designs. Use `--layout academic/classic`,
+  `academic/margin` or `reports/analytical` to select one by ID. The original
+  aliases and document defaults still work.
 - `render --document report` produces standalone A4 reports with summary
   figures, running headers and explicit page breaks.
 - `render` and `combine` accept `--layout d` for serif notes with a wide

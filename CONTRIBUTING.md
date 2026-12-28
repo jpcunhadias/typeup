@@ -34,8 +34,8 @@ make examples   # figures, example PDFs, combined PDF, README screenshot
 
 | Path | What |
 |---|---|
-| `src/typeup/data/marks.lua` | pandoc filter: marks, boxes, legend, keep-with-next, tables, links, header metadata |
-| `src/typeup/data/notes-header.tex` | the look: colours, boxes, headers, headings |
+| `src/typeup/data/components/academic/marks.lua` | pandoc filter: marks, boxes, legend, keep-with-next, tables, links, header metadata |
+| `src/typeup/data/components/academic/notes-header.tex` | the look: colours, boxes, headers, headings |
 | `src/typeup/notes.mplstyle` | matplotlib style (`typeup.notes`) |
 | `src/typeup/meta.py` | header metadata from file names |
 | `src/typeup/render.py` | pandoc calls for `render` and `combine` |

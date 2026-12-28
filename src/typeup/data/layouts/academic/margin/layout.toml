@@ -1,0 +1,17 @@
+schema = 1
+document = "note"
+name = "Margin notes"
+description = "Serif notes with questions and citations in the margin"
+headers = ["@academic/notes-header.tex", "header.tex"]
+filters = ["layout.lua", "@academic/marks.lua"]
+
+[variables]
+colorlinks = "true"
+linkcolor = "addedframe"
+urlcolor = "addedframe"
+filecolor = "addedframe"
+classoption = "table"
+typeup-run-in-labels = "true"
+typeup-narrow-column = "true"
+fontsize = "12pt"
+geometry = "a4paper,left=21mm,right=64mm,top=26mm,bottom=26mm,headheight=16pt,headsep=14pt,footskip=29pt,marginparsep=8mm,marginparwidth=35mm"

@@ -1,0 +1,14 @@
+schema = 1
+document = "note"
+name = "Classic"
+description = "Lecture notes with numbered boxes and a legend"
+headers = ["@academic/notes-header.tex"]
+filters = ["@academic/marks.lua"]
+use_note_typography = true
+
+[variables]
+colorlinks = "true"
+linkcolor = "addedframe"
+urlcolor = "addedframe"
+filecolor = "addedframe"
+classoption = "table"
