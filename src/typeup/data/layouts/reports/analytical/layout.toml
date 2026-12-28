@@ -1,0 +1,9 @@
+schema = 1
+document = "report"
+name = "Analytical report"
+description = "Detailed reports with summary figures and full-width tables"
+headers = ["@reports/report-header.tex"]
+filters = ["@reports/report.lua"]
+
+[variables]
+fontsize = "11pt"

@@ -1,4 +1,4 @@
--- typeup combine: the first of two filter passes (marks.lua is the second).
+-- typeup combine: the first pass, before any layout filters and marks.lua.
 -- typeup writes one empty marker per note, in date order:
 --   ::: {.typeup-note src="/abs/path/note.md" course="..." label="..." date="..."}
 --   :::

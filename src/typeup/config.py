@@ -23,6 +23,8 @@ from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any
 
+from .engine.resolver import LayoutError, resolve
+
 # TeX Gyre Heros ships with TeX Live, so the default works everywhere; it is
 # loaded by file name, so it needs no system font installation
 DEFAULT_FONT = "texgyreheros"
@@ -34,7 +36,6 @@ DEFAULT_FONT_OPTIONS = (
     "BoldItalicFont=*-bolditalic",
 )
 
-LAYOUTS = ("classic", "d")
 LEGEND_KEYS = ("added", "your", "unclear", "source")
 
 
@@ -63,8 +64,13 @@ def _check_types(path: Path, data: dict[str, Any]) -> None:
     def fail(key: str, want: str) -> None:
         raise ValueError(f"{path}: {key} must be {want}, not {data[key]!r}")
 
-    if data.get("layout", "classic") not in LAYOUTS:
-        fail("layout", 'one of "classic" or "d"')
+    if "layout" in data:
+        if not isinstance(data["layout"], str):
+            fail("layout", "a note layout ID")
+        try:
+            resolve(data["layout"], "note")
+        except LayoutError as error:
+            raise ValueError(f"{path}: layout must be a note layout. {error}") from error
     for key in ("mainfont", "fontsize", "margin"):
         if key in data and not (isinstance(data[key], str) and data[key].strip()):
             fail(key, "a non-empty string")

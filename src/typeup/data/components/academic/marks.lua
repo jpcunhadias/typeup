@@ -346,13 +346,15 @@ end
 -- extra lines kept free before a table: its rules, head and a first row
 -- that may wrap onto two or three lines
 local TABLE_ROOM = 5
-local layout_d = tostring(PANDOC_WRITER_OPTIONS.variables["typeup-layout"]) == "d"
+local variables = PANDOC_WRITER_OPTIONS.variables
+local run_in_labels = tostring(variables["typeup-run-in-labels"]) == "true"
+local narrow_column = tostring(variables["typeup-narrow-column"]) == "true"
 
 -- Layout D prints the opening label in the first paragraph. Reserving
 -- space *after* that label would end the paragraph and strand the label.
 local function reserve_space(out, command)
   local pos = #out + 1
-  if layout_d then
+  if run_in_labels then
     local i = #out
     if out[i] and out[i].t == "Div" and out[i].identifier ~= "" then i = i - 1 end
     local prev = out[i]
@@ -386,7 +388,7 @@ local function keep_with_next(blocks, top)
         -- A display directly between the paragraph and a table can cause
         -- the same repeated head when the narrower Layout D column wraps.
         local following = blocks[i + n]
-        if layout_d and following and display_math_only(following) then
+        if narrow_column and following and display_math_only(following) then
           following = blocks[i + n + 1]
         end
         local before_table = following and following.t == "Table"

@@ -55,8 +55,8 @@ for the optional Markdown conventions.
 
 ## Colours and layout
 
-The shared header `src/typeup/data/notes-header.tex` defines the base style.
-Layout D adds overrides in `src/typeup/data/layout-d.tex`. The base style covers
+The shared header `src/typeup/data/components/academic/notes-header.tex` defines the base style.
+Layout D adds overrides in `src/typeup/data/layouts/academic/margin/header.tex`. The base style covers
 
 - the colours of each box;
 - heading styles;

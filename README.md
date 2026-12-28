@@ -93,6 +93,7 @@ otherwise next to the note. The header of the page above reads
 | `typeup combine DIR -o OUT.pdf` | all dated notes in `DIR`, `--from` / `--until` / `--title` |
 | `typeup tex FILE.tex` | compile LaTeX with latexmk, aux files in `build/` |
 | `typeup template homework\|cheatsheet [DEST]` | copy a LaTeX template |
+| `typeup layouts` | list bundled layout IDs and their document types |
 | `typeup path filter\|header\|mplstyle\|templates` | where the bundled files are |
 
 `render` and `combine` take `--course`, `--label` and `--date` to set the
@@ -116,8 +117,8 @@ The filter and the header work without the Python package:
 
 ```bash
 pandoc note.md --from=markdown+bracketed_spans --pdf-engine=xelatex \
-  --lua-filter=src/typeup/data/marks.lua \
-  --include-in-header=src/typeup/data/notes-header.tex \
+  --lua-filter=src/typeup/data/components/academic/marks.lua \
+  --include-in-header=src/typeup/data/components/academic/notes-header.tex \
   -V classoption=table -M course="Linear Algebra" -M date=2026-01-14 \
   -o note.pdf
 ```
