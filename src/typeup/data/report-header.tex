@@ -1,0 +1,39 @@
+% A4 analytical reports. Use TeX Live font files without a system font lookup.
+\usepackage[a4paper,left=19mm,right=19mm,top=23mm,bottom=22mm,
+  headheight=14pt,headsep=13pt,footskip=28pt]{geometry}
+\usepackage{fancyhdr,lastpage,titlesec,needspace,etoolbox}
+\usepackage{longtable,booktabs}
+\setmainfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,
+  BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\definecolor{ink}{HTML}{152F4A}
+\definecolor{muted}{HTML}{496177}
+\definecolor{accent}{HTML}{146C76}
+\definecolor{rulegray}{HTML}{CDDBE6}
+\definecolor{positive}{HTML}{167253}
+\definecolor{negative}{HTML}{A13B32}
+\newcommand{\reportmeta}[2]{%
+  \fancyhead[L]{\small\bfseries\color{accent}#1}%
+  \fancyhead[R]{\small\color{muted}#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrule}{{\color{rulegray}\hrule height .6pt}}
+\renewcommand{\footrule}{{\color{rulegray}\hrule height .6pt\vskip 6pt}}
+\fancyfoot[R]{\small\color{muted}\thepage\enspace/\enspace\pageref*{LastPage}}
+\newcommand{\reporttitle}[2]{%
+  \fancyfoot[L]{\small\color{muted}#1}%
+  {\fontsize{23}{26}\selectfont\bfseries\color{ink}#1\par}%
+  \ifblank{#2}{}{{\large\color{muted}#2\par}}}
+\newcommand{\reportmetric}[3]{%
+  \begin{minipage}[t]{\dimexpr\linewidth/#1-6pt\relax}\raggedleft
+  {\small\color{muted}#2\par}\vspace{3pt}%
+  {\large\bfseries\color{ink}#3\par}\vspace{5pt}%
+  {\color{rulegray}\hrule height .8pt}\end{minipage}}
+\titleformat{\section}{\bfseries\LARGE\color{ink}}{}{0pt}{}
+\titleformat{\subsection}{\bfseries\large\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{6pt}
+\titlespacing*{\subsection}{0pt}{13pt}{4pt}
+\preto\subsection{\Needspace{5\baselineskip}}
+\AtBeginDocument{\color{ink}\raggedbottom
+  \setlength{\parskip}{5pt}\setlength{\parindent}{0pt}}
+\AtBeginEnvironment{longtable}{\small\renewcommand{\arraystretch}{1.22}%
+  \setlength{\tabcolsep}{4pt}\setlength{\LTpre}{3pt}\setlength{\LTpost}{3pt}}
