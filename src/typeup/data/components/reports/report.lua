@@ -31,39 +31,56 @@ function Table(t)
   return t
 end
 
+-- Front matter text arrives as inlines. An unquoted true or a nested list
+-- has no printed form, so name the field instead of failing inside pandoc.
+local function field(name, value)
+  if value == nil then return pandoc.Inlines({}) end
+  local kind = pandoc.utils.type(value)
+  if kind ~= "Inlines" and kind ~= "string" then
+    error("typeup: report field '" .. name .. "' must be text. Quote the value", 0)
+  end
+  return pandoc.Inlines(value)
+end
+
 function Pandoc(doc)
   local m = doc.meta
-  local function field(value)
-    return pandoc.Inlines(value or {})
-  end
   local head = pandoc.Inlines({tex("\\reportmeta{")})
-  head:extend(field(m.period))
+  head:extend(field("period", m.period))
   head:insert(tex("}{"))
-  if m.generated then
+  if m.generated ~= nil then
     head:insert(tex("Generated~"))
-    head:extend(field(m.generated))
+    head:extend(field("generated", m.generated))
   end
   head:insert(tex("}"))
-  if m.title then
+  if m.title ~= nil then
+    local title = field("title", m.title)
     head:insert(tex("\\reporttitle{"))
-    head:extend(field(m.title))
+    head:extend(title)
     head:insert(tex("}{"))
-    head:extend(field(m.subtitle))
+    head:extend(field("subtitle", m.subtitle))
     head:insert(tex("}"))
+    -- pandoc takes the PDF's title from the one cleared below.
+    m["title-meta"] = m["title-meta"] or pandoc.utils.stringify(title)
   end
   m.title, m.subtitle = nil, nil
   local blocks = pandoc.Blocks({pandoc.Plain(head)})
-  local summary = m.summary or {}
+  local summary = m.summary or pandoc.List({})
+  if pandoc.utils.type(summary) ~= "List" then
+    error("typeup: report field 'summary' must be a list of label and value pairs", 0)
+  end
   for first = 1, #summary, 4 do
     local count = math.min(4, #summary - first + 1)
     local row = pandoc.Inlines({tex("\\noindent")})
     for i = first, first + count - 1 do
       local item = summary[i]
+      if pandoc.utils.type(item) ~= "table" then
+        error("typeup: report field 'summary' must be a list of label and value pairs", 0)
+      end
       if i > first then row:insert(tex("\\hfill")) end
       row:insert(tex("\\reportmetric{" .. count .. "}{"))
-      row:extend(field(item.label))
+      row:extend(field("summary label", item.label))
       row:insert(tex("}{"))
-      row:extend(field(item.value))
+      row:extend(field("summary value", item.value))
       row:insert(tex("}"))
     end
     blocks:insert(pandoc.Para(row))

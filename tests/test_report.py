@@ -38,6 +38,40 @@ def test_report_ignores_note_settings(tmp_path: Path, monkeypatch: pytest.Monkey
     assert main(["render", str(source), "-o", str(out)]) == 1
 
 
+@needs_pandoc
+def test_report_title_reaches_pdf_metadata(tmp_path: Path) -> None:
+    source = tmp_path / "report.md"
+    source.write_text("---\ntitle: 'Sales & *usage*'\n---\n\nText.\n")
+    out = tmp_path / "output.tex"
+    assert main(["render", str(source), "--document", "report", "-o", str(out)]) == 0
+    tex = out.read_text()
+    assert r"pdftitle={Sales \& usage}" in tex
+    assert r"\reporttitle{Sales \& \emph{usage}}" in tex and r"\maketitle" not in tex
+
+
+@needs_pandoc
+@pytest.mark.parametrize(
+    ("front_matter", "field"),
+    [
+        ("title: true", "title"),
+        ("period: [Q3, Q4]", "period"),
+        ("summary: none yet", "summary"),
+        ("summary:\n  - just text", "summary"),
+        ("summary:\n  - label: Open\n    value: true", "summary value"),
+    ],
+)
+def test_report_names_bad_front_matter(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], front_matter: str, field: str
+) -> None:
+    source = tmp_path / "report.md"
+    source.write_text(f"---\n{front_matter}\n---\n\nText.\n")
+    out = tmp_path / "output.tex"
+    assert main(["render", str(source), "--document", "report", "-o", str(out)]) == 1
+    err = capsys.readouterr().err
+    assert err.startswith(f"typeup: report field '{field}' must be")
+    assert "traceback" not in err and not out.exists()
+
+
 @pytest.mark.tex
 @needs_xelatex
 @needs_poppler
@@ -54,6 +88,8 @@ def test_report_pdf(tmp_path: Path) -> None:
     assert "Breakdown and outlook" not in first
     assert "Breakdown and outlook" in second and "R$ 5.8000" in second
     assert str(ROOT).encode() not in pdf.read_bytes()
+    info = subprocess.check_output(["pdfinfo", pdf], text=True)
+    assert re.search(r"(?m)^Title:\s+Monthly finances$", info)
     doc = ET.fromstring(subprocess.check_output(["pdftotext", "-bbox", pdf, "-"]))
     second_page = doc.findall(".//{*}page")[1]
     assert float(second_page.attrib["width"]) == pytest.approx(595, abs=1)
